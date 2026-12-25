@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="theme-color" content="#0b1825"/>
+<meta name="description" content="หน้าทดลองอัปโหลดภาพและประเมินอายุกระดูกตามเกณฑ์ TW3"/>
+<title>ทำนายอายุกระดูก | Bone Age Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="./static/css/baa.css" rel="stylesheet"/>
+<link href="./static/css/baa-pastel.css" rel="stylesheet"/>
+<link href="./static/images/favicon.png" rel="icon" sizes="64x64" type="image/png"/>
+<style>
+.predict-main{width:min(1080px,92%);margin:0 auto}
+.project-bar{position:sticky;top:0;z-index:5000;display:block;height:auto;border-bottom:1px solid #d2e1eb;background:rgba(255,255,255,.97);box-shadow:0 3px 14px #334e7010}
+.project-bar .mast{display:flex;min-height:48px;width:min(1080px,92%);align-items:center;justify-content:space-between;margin:auto}
+.project-bar .baa-logo{display:flex;align-items:center;gap:10px;color:#26384f;font-size:16px;font-weight:700;text-decoration:none}
+.project-bar .baa-logo img{width:30px;height:30px;border:1px solid #dee7ed;border-radius:6px;padding:2px;background:#fff;object-fit:contain}
+.project-bar .pages,.project-bar .topics{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none}
+.project-bar .pages a,.project-bar .topics a{flex:none;border:1px solid transparent;border-radius:20px;color:#54677a;text-decoration:none;white-space:nowrap}
+.project-bar .pages a{padding:5px 14px;font-size:13px;font-weight:600;line-height:1.5}
+.project-bar .pages a[aria-current="page"]{border-color:#b6d4e3;background:linear-gradient(115deg,#def4f6,#ece9fc);box-shadow:0 2px 5px #37618212;color:#305a78}
+.project-bar .topics{height:30px;justify-content:safe flex-end;gap:9px;padding-inline:max(4%,calc((100% - 1080px)/2));border-top:1px solid #edf2f7;background:linear-gradient(105deg,#eef8ff,#f9fbff 48%,#f3f0fc)}
+.project-bar .topics a{position:relative;padding:5px 10px;color:#52677c;font-size:12px;font-weight:600;line-height:1.5}
+.project-bar .topics a[aria-current="location"]{color:#295b78;font-weight:700}
+.project-bar .topics a[aria-current="location"]::after{position:absolute;right:9px;bottom:0;left:9px;height:2px;border-radius:4px;background:#50869e;content:""}
+.project-bar .pages a:hover,.project-bar .topics a:hover{background:#edf3fa;color:#234b67}
+.project-bar a:focus-visible{outline:2px solid #427594;outline-offset:-2px}
+html{scroll-padding-top:88px}
+.predict-intro{padding:36px 0 22px;text-align:center}
+.predict-intro .eyebrow{display:inline-block;padding:7px 14px;border:1px solid #c7d7ef;border-radius:30px;background:linear-gradient(110deg,#d9ebff,#e9defa);color:#355b88}
+.predict-intro h1{margin:12px auto 6px}
+.predict-help{margin-top:14px}
+.predict-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
+.predict-card{display:flex;flex-direction:column;padding:24px;border:1px solid #d4e1ed;border-radius:22px;background:#ffffffed;box-shadow:0 12px 36px #29445a0b}
+.predict-card h2,.predict-result h2{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:19px}
+.predict-number{padding:7px 9px;border-radius:9px;background:#dcecff;color:#326494;font-size:13px}
+.predict-viewer{position:relative;display:flex;min-height:410px;flex:1;align-items:center;justify-content:center;overflow:hidden;border:1px solid #d5e3f1;border-radius:14px;background:linear-gradient(#b8cbd32b 1px,transparent 1px),linear-gradient(90deg,#b8cbd32b 1px,transparent 1px),linear-gradient(120deg,#e8f5ff,#f2effb);background-size:32px 32px,32px 32px,auto;color:#284761;text-align:center}
+.predict-viewer.drag-over{outline:4px solid #58d8c7}
+.predict-empty{padding:20px}
+.predict-empty svg{display:block;width:235px;height:233px;margin:0 auto 9px}
+.predict-empty small{color:#526981}
+.predict-viewer #pic{position:absolute;width:100%;height:100%;object-fit:contain;background:#112237}
+.predict-button{padding:11px 22px;border:1px solid #ccdae9;border-radius:32px;background:#fff;color:#345b74;font-weight:700}
+.predict-pick{display:block;margin:16px auto 0}
+.predict-tools{margin-top:10px;text-align:center}
+.predict-tools button{color:#286b98}
+.predict-data-title{font-size:15px}
+.predict-genders{display:flex;gap:12px;margin-top:10px}
+.predict-genders label{width:50%;padding:11px;border:1px solid #d9e3e8;border-radius:11px;color:#485e6e;text-align:center;cursor:pointer}
+.predict-genders label:has(:checked){border-color:#5284af;background:#eaf5ff;color:#295b83}
+.predict-genders input{margin-right:8px;accent-color:#295b83}
+.predict-run{width:100%;margin:19px 0 10px;padding:13px;border:0;background:#295b83;color:white}
+.predict-run:hover{background:#20496e}
+.predict-run:disabled{cursor:wait;opacity:.7}
+.predict-message{min-height:24px;margin:0 0 10px;color:#ac442f;font-size:14px}
+.predict-result{display:flex;flex:1;flex-direction:column;padding-top:18px;border-top:1px solid #e1e9ef}
+.predict-result-box{display:grid;flex:1;place-content:center;padding:18px 8px;border:1px solid #c9dced;border-radius:14px;background:linear-gradient(115deg,#eaf5ff,#f5f0fc);text-align:center}
+.predict-result-box small{color:#607686}
+.predict-age{margin:10px 0;color:#286b98;font-size:clamp(27px,4vw,36px);font-weight:700}
+.predict-rows{width:100%;border-collapse:collapse;text-align:center;font-size:14px}
+.predict-rows th,.predict-rows td{padding:7px;border-bottom:1px solid #ddd}
+.predict-disclaimer{margin:20px 0;color:#607686;font-size:13px;text-align:center}
+.predict-dialog{max-width:min(450px,94%);border:1px solid #dee7ea;border-radius:20px}
+.predict-dialog::backdrop{background:#1234}
+.predict-dialog summary{cursor:pointer}
+.predict-actions{display:flex;justify-content:flex-end;margin:22px 20px 0}
+.predict-actions .pill{background:#fff;color:#285e87;border:1px solid #b8d2e9;box-shadow:none}
+.predict-actions .pill:hover{background:#edf5fb}
+[hidden]{display:none!important}
+@media(max-width:760px){.predict-grid{grid-template-columns:1fr}.predict-card{padding:18px}.predict-viewer{min-height:390px}}
+@media(max-width:700px){.predict-actions{justify-content:flex-start}}
+@media(max-width:760px){.project-bar .mast{width:96%}.project-bar .topics{justify-content:safe center;gap:2px;padding-inline:8px}.project-bar .pages{gap:0}.project-bar .pages a{padding:5px 6px;font-size:clamp(11px,3.1vw,13px)}}
+@media(max-width:540px){.project-bar .baa-logo{gap:0;font-size:0}.project-bar .baa-logo img{width:26px;height:26px}}
+</style>
+</head>
+<body>
+<nav aria-label="เมนูหลัก" class="project-bar">
+<div class="mast"><a aria-label="BAA Research หน้าหลัก" class="baa-logo" href="./index.html#page-start"><img alt="" src="./static/images/logo.png"/>BAA Research</a><div class="pages"><a href="./index.html#page-start">หน้าหลัก</a><a href="./gantt.html">Gantt Chart</a><a aria-current="page" href="./predict.html">ทำนายอายุกระดูก</a></div></div>
+<div aria-label="หัวข้อในหน้านี้" class="topics" role="group"><a href="#predict-image-heading">อัปโหลดภาพ</a><a href="#predict-data-heading">ข้อมูลสำหรับประเมิน</a><a href="#predict-result-heading">ผลการประเมิน</a></div>
+</nav>
+<main class="predict-main" id="top">
+<header class="predict-intro"><div class="eyebrow">VISION RAG · TANNER–WHITEHOUSE 3</div><h1>Bone Age <span>Assessment</span></h1><p>ประเมินอายุกระดูกจากภาพรังสีมือและข้อมือ 13 ตำแหน่ง</p><button class="pill outline predict-help" id="openHelp" type="button">วิธีใช้งาน</button></header>
+<div class="predict-grid">
+<section aria-labelledby="predict-image-heading" class="predict-card" id="predict-upload">
+<h2 id="predict-image-heading"><span class="predict-number">01</span> ภาพเอกซเรย์มือ</h2>
+<div aria-label="พื้นที่อัปโหลดภาพเอกซเรย์มือ" class="predict-viewer" id="viewer">
+<div class="predict-empty" id="empty">
+<svg aria-hidden="true" viewBox="0 0 240 240"><path d="M9 37V10H36M204 10H231V37M9 203V230H36M204 230H231V203" fill="none" stroke="#5995b4" stroke-width="2"/><g id="bones" fill="#9cbfe674" stroke="#48769c" stroke-width="1.3"></g></svg>
+<b>ลากภาพมาวางที่นี่</b><br/><small>JPG หรือ PNG ขนาดไม่เกิน 10 MB</small>
+<button class="predict-button predict-pick" id="pick" type="button">↑　เลือกไฟล์ภาพ</button>
+</div>
+<img alt="ภาพเอกซเรย์ที่เลือก" hidden id="pic"/>
+</div>
+<input accept="image/jpeg,image/png" hidden id="file" type="file"/>
+<div class="predict-tools" hidden id="tools"><button id="toggle" type="button" hidden>ดูตำแหน่งกระดูก</button><button id="change" type="button">เปลี่ยนภาพ</button><button id="removePic" type="button">ลบภาพ</button></div>
+</section>
+<section aria-labelledby="predict-data-heading" class="predict-card" id="predict-assessment">
+<h2 id="predict-data-heading"><span class="predict-number">02</span> ข้อมูลสำหรับประเมิน</h2>
+<b class="predict-data-title">เพศที่ใช้เลือกตารางอ้างอิง</b>
+<div class="predict-genders"><label><input name="g" type="radio" value="M"/>ชาย</label><label><input name="g" type="radio" value="F"/>หญิง</label></div>
+<button class="predict-button predict-run" id="run" type="button">ประเมินอายุกระดูก　→</button>
+<div aria-live="polite" class="predict-message" id="msg" role="alert"></div>
+<article class="predict-result">
+<h2 id="predict-result-heading"><span class="predict-number">03</span> ผลการประเมิน</h2>
+<div aria-live="polite" class="predict-result-box" id="result"><small>อายุกระดูกโดยประมาณ</small><b class="predict-age" id="age">— ปี　— เดือน</b><p id="statusText">รอภาพเอกซเรย์และข้อมูลเพศ</p></div>
+<details hidden id="details"><summary>ดูผลกระดูกทั้ง 13 ตำแหน่ง</summary><table class="predict-rows"><thead><tr><th>กระดูก</th><th>Stage</th><th>คะแนน</th></tr></thead><tbody id="rows"></tbody></table></details>
+</article>
+</section>
+</div>
+<p class="predict-disclaimer">สำหรับงานวิจัยเท่านั้น · ผลประเมินอายุกระดูกไม่ใช่อายุจริงหรือคำวินิจฉัยทางการแพทย์</p>
+<div class="predict-actions"><a class="pill outline" href="./index.html#top">← กลับหน้าหลัก</a></div>
+</main>
+<dialog class="predict-dialog" id="helpBox"><h2>วิธีใช้งาน</h2><p>1. เลือกภาพเอกซเรย์ที่เห็นมือและข้อมือครบ โดยลบข้อมูลระบุตัวบุคคลออกก่อน</p><p>2. เลือกเพศให้ตรงกับตารางอ้างอิง แล้วกดประเมินอายุกระดูก</p><p>3. เมื่อตรวจพบครบ 13 ตำแหน่งและคะแนนอยู่ในช่วงอ้างอิง จะดูผลและภาพกรอบตรวจจับได้</p><p>หน้านี้เป็นส่วนติดต่อผู้ใช้และต้องเชื่อมกับ Flask API ที่รองรับ <code>POST /predict</code> ก่อนจึงจะทำนายได้</p><button class="predict-button" id="closeHelp" type="button">ปิด</button></dialog>
+<footer><div class="wrap"><p>Bone Age Assessment Research · Department of Statistics · Khon Kaen University</p><p>Research and educational use only. Not a clinical diagnostic tool.</p></div></footer>
+<script src="./static/js/snowfall.js"></script>
+<script>
+const el = (id) => document.getElementById(id);
+const bones = el("bones");
+for (const [x, y, angle, lengths] of [[89,179,-42,[37,27,21]],[105,170,-11,[56,36,23,17]],[124,169,0,[59,41,27,20]],[142,170,10,[55,37,24,18]],[158,174,21,[49,28,17,14]],[108,200,181,[32]],[143,201,181,[32]]]) {
+  let distance = 0;
+  for (const length of lengths) {
+    const width = y >= 200 ? 10 : 5;
+    bones.insertAdjacentHTML("beforeend", `<path transform="translate(${x} ${y}) rotate(${angle}) translate(0 ${-distance}) scale(${width / 5} ${length / 30})" d="M-5 0Q-8 -3 -4 -8L-4 -22Q-8 -30 -3 -30H3Q8 -30 4 -22L4 -8Q8 -3 5 0Z"/>`);
+    distance += length + 4;
+  }
+}
+for (const [x, y] of [[90,189],[106,181],[124,180],[141,182],[156,187],[112,193],[130,193],[145,195]]) {
+  bones.insertAdjacentHTML("beforeend", `<ellipse cx="${x}" cy="${y}" rx="7" ry="5"/>`);
+}
+
+let chosen;
+let imageUrl;
+let resultPlot;
+let requestVersion = 0;
+const gender = () => document.querySelector('[name="g"]:checked')?.value;
+
+function resetResult() {
+  requestVersion += 1;
+  el("run").disabled = false;
+  resultPlot = undefined;
+  el("pic").src = imageUrl || "";
+  el("toggle").hidden = true;
+  el("details").hidden = true;
+  el("toggle").textContent = "ดูตำแหน่งกระดูก";
+  el("rows").replaceChildren();
+  el("msg").textContent = "";
+  el("age").textContent = "— ปี　— เดือน";
+  el("statusText").textContent = !chosen ? "รอภาพเอกซเรย์" : !gender() ? "กรุณาเลือกเพศ" : "พร้อมประเมิน";
+}
+
+function loadImage(file) {
+  if (imageUrl) URL.revokeObjectURL(imageUrl);
+  if (file && (!["image/png", "image/jpeg"].includes(file.type) || file.size > 10485760)) {
+    chosen = undefined;
+    imageUrl = undefined;
+    resetResult();
+    el("empty").hidden = false;
+    el("pic").hidden = true;
+    el("tools").hidden = true;
+    el("file").value = "";
+    el("msg").textContent = "กรุณาใช้ JPG หรือ PNG ไม่เกิน 10 MB";
+    return;
+  }
+  chosen = file || undefined;
+  imageUrl = chosen ? URL.createObjectURL(chosen) : undefined;
+  resetResult();
+  el("empty").hidden = Boolean(chosen);
+  el("pic").hidden = !chosen;
+  el("tools").hidden = !chosen;
+  el("file").value = "";
+}
+
+el("pic").addEventListener("error", () => {
+  if (chosen && el("pic").src === imageUrl) {
+    loadImage();
+    el("msg").textContent = "อ่านภาพไม่ได้ กรุณาเลือกไฟล์ภาพใหม่";
+  }
+});
+el("pick").addEventListener("click", () => el("file").click());
+el("change").addEventListener("click", () => el("file").click());
+el("file").addEventListener("change", (event) => loadImage(event.target.files[0]));
+el("removePic").addEventListener("click", () => loadImage());
+document.querySelectorAll('[name="g"]').forEach((radio) => radio.addEventListener("change", resetResult));
+
+const viewer = el("viewer");
+viewer.addEventListener("dragover", (event) => {
+  event.preventDefault();
+  viewer.classList.add("drag-over");
+});
+viewer.addEventListener("dragleave", () => viewer.classList.remove("drag-over"));
+viewer.addEventListener("drop", (event) => {
+  event.preventDefault();
+  viewer.classList.remove("drag-over");
+  loadImage(event.dataTransfer.files[0]);
+});
+
+el("toggle").addEventListener("click", () => {
+  const showingOriginal = el("pic").src === imageUrl;
+  el("pic").src = showingOriginal ? resultPlot : imageUrl;
+  el("toggle").textContent = showingOriginal ? "ดูภาพต้นฉบับ" : "ดูตำแหน่งกระดูก";
+});
+el("closeHelp").addEventListener("click", () => el("helpBox").close());
+
+el("run").addEventListener("click", async () => {
+  resetResult();
+  if (!chosen || !gender()) {
+    el("msg").textContent = "กรุณาเลือกภาพและเพศให้ครบ";
+    return;
+  }
+  if (location.protocol === "file:" || !["localhost", "127.0.0.1"].includes(location.hostname)) {
+    el("msg").textContent = "โหมดพรีวิว: การทำนายต้องเชื่อมต่อกับ Flask API ที่รองรับ POST /predict";
+    return;
+  }
+
+  const version = requestVersion;
+  const data = new FormData();
+  data.append("image", chosen, "input");
+  data.append("gender", gender());
+  el("run").disabled = true;
+  el("statusText").textContent = "กำลังวิเคราะห์ภาพ กรุณารอสักครู่…";
+  try {
+    const response = await fetch("/predict", { method: "POST", body: data });
+    const result = await response.json();
+    if (version !== requestVersion) return;
+    if (!response.ok) {
+      el("msg").textContent = result.error || "ประเมินภาพไม่สำเร็จ";
+      el("statusText").textContent = "ยังประเมินไม่ได้";
+      return;
+    }
+
+    const months = Math.round(result.months);
+    el("age").textContent = `${Math.floor(months / 12)} ปี ${months % 12} เดือน`;
+    el("statusText").textContent = `RUS ${result.score} คะแนน · ${result.months.toFixed(1)} เดือน`;
+    resultPlot = `data:image/png;base64,${result.plot}`;
+    el("toggle").hidden = false;
+    el("details").hidden = false;
+    for (const bone of result.rows) {
+      const row = el("rows").insertRow();
+      for (const value of [bone.Bone, bone.Pred_Stage, bone.Pred_Score]) {
+        row.insertCell().textContent = value;
+      }
+    }
+  } catch {
+    if (version === requestVersion) {
+      el("msg").textContent = "เชื่อมต่อ Flask API ไม่ได้";
+      el("statusText").textContent = "ยังประเมินไม่ได้";
+    }
+  } finally {
+    if (version === requestVersion) el("run").disabled = false;
+  }
+});
+
+el("openHelp").addEventListener("click", () => el("helpBox").showModal());
+</script>
+</body>
+</html>

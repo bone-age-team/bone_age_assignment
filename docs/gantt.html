@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#0b1825" name="theme-color"/>
+<meta content="แผนการดำเนินงานโครงงานประเมินอายุกระดูก TW3 ระหว่างมิถุนายน 2569 ถึงมีนาคม 2570" name="description"/>
+<title>แผนการทำงาน Gantt | Bone Age Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+Thai:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="./static/css/baa.css" rel="stylesheet"/>
+<link href="./static/css/baa-pastel.css" rel="stylesheet"/>
+<link href="./static/images/favicon.png" rel="icon" sizes="64x64" type="image/png"/>
+<style>
+.project-bar{position:sticky;top:0;z-index:5000;display:block;height:auto;border-bottom:1px solid #d2e1eb;background:rgba(255,255,255,.97);box-shadow:0 3px 14px #334e7010}
+.project-bar .mast{display:flex;min-height:48px;width:min(1080px,92%);align-items:center;justify-content:space-between;margin:auto}
+.project-bar .baa-logo{display:flex;align-items:center;gap:10px;color:#26384f;font-size:16px;font-weight:700;text-decoration:none}
+.project-bar .baa-logo img{width:30px;height:30px;border:1px solid #dee7ed;border-radius:6px;padding:2px;background:#fff;object-fit:contain}
+.project-bar .pages,.project-bar .topics{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none}
+.project-bar .pages a,.project-bar .topics a{flex:none;border:1px solid transparent;border-radius:20px;color:#54677a;text-decoration:none;white-space:nowrap}
+.project-bar .pages a{padding:5px 14px;font-size:13px;font-weight:600;line-height:1.5}
+.project-bar .pages a[aria-current="page"]{border-color:#b6d4e3;background:linear-gradient(115deg,#def4f6,#ece9fc);box-shadow:0 2px 5px #37618212;color:#305a78}
+.project-bar .topics{height:30px;justify-content:safe flex-end;gap:9px;padding-inline:max(4%,calc((100% - 1080px)/2));border-top:1px solid #edf2f7;background:linear-gradient(105deg,#eef8ff,#f9fbff 48%,#f3f0fc)}
+.project-bar .topics a{position:relative;padding:5px 10px;color:#52677c;font-size:12px;font-weight:600;line-height:1.5}
+.project-bar .topics a[aria-current="location"]{color:#295b78;font-weight:700}
+.project-bar .topics a[aria-current="location"]::after{position:absolute;right:9px;bottom:0;left:9px;height:2px;border-radius:4px;background:#50869e;content:""}
+.project-bar .pages a:hover,.project-bar .topics a:hover{background:#edf3fa;color:#234b67}
+.project-bar a:focus-visible{outline:2px solid #427594;outline-offset:-2px}
+html{scroll-padding-top:88px}
+.gantt-section{padding:42px 0}
+.gantt-panel{padding:34px;background:linear-gradient(145deg,#fff 0%,#f8fcff 54%,#faf8ff 100%);border-color:#d4e5f1;box-shadow:0 20px 55px #35668b15}
+.gantt-heading{margin-bottom:20px}
+.gantt-heading h1{font-size:clamp(25px,3vw,34px);line-height:1.35;margin:8px 0}
+.gantt-heading p{color:var(--muted);font-size:14px}
+.progress-dashboard{margin:0 0 28px}
+.progress-title{position:relative;margin-bottom:20px;text-align:center}
+.progress-title .eyebrow{display:flex;align-items:center;justify-content:center;gap:12px;color:#2589a6;letter-spacing:.2em}
+.progress-title .eyebrow::before,.progress-title .eyebrow::after{width:26px;height:1px;background:linear-gradient(90deg,transparent,#58c8cf);content:""}
+.progress-title .eyebrow::after{transform:rotate(180deg)}
+.progress-title h2{margin:7px 0;font-size:clamp(25px,3vw,36px);background:linear-gradient(100deg,#159eb1 8%,#367edf 54%,#7861d8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.035em}
+.progress-title p{color:#708198;font-size:14px}
+.progress-grid{display:grid;grid-template-columns:minmax(275px,.72fr) minmax(0,2fr);gap:22px}
+.progress-card{display:flex;align-items:center;justify-content:center;min-height:260px;padding:24px;border:1px solid #dceaf3;border-radius:26px;background:radial-gradient(ellipse at 12% 0%,#e8f7ff99,transparent 58%),linear-gradient(145deg,#ffffffed,#fbfdffed);box-shadow:0 14px 36px #32608f12,inset 0 1px #fff}
+.progress-summary{flex-direction:column;gap:18px;background:radial-gradient(ellipse at 50% 100%,#e3f7f3b3,transparent 48%),linear-gradient(145deg,#ffffff,#f7fcff)}
+.progress-ring{--progress:0%;display:grid;width:166px;aspect-ratio:1;place-items:center;border-radius:50%;background:radial-gradient(circle,#fff 0 57%,transparent 58%),conic-gradient(from 0deg,#42c4bd 0,#318cdb var(--progress),#e2edf2 var(--progress) 100%);filter:drop-shadow(0 8px 13px #448bb329)}
+.progress-ring::before{display:none}
+.progress-ring-center{z-index:1;grid-area:1/1;text-align:center}
+.progress-ring-center strong{display:block;color:#327fd1;font-size:38px;line-height:1.2}
+.progress-ring-center span{color:#708198;font-size:12px}
+.progress-counts{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.progress-count{padding:10px 6px;border:1px solid #e5eff5;border-radius:14px;background:linear-gradient(145deg,#effaff,#f6fcff);text-align:center}
+.progress-count strong{display:block;font-size:23px}
+.progress-count span{color:#708198;font-size:12px}
+.progress-count.done strong{color:#18a05a}
+.progress-count.active strong{color:#e89b32}
+.progress-count.pending strong{color:#8298c2}
+.progress-breakdown{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:20px;padding:28px 34px}
+.progress-item{width:100%}
+.progress-item-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.progress-item-title{font-size:14px;font-weight:600;color:#3d5067}
+.progress-period{margin-left:8px;color:#73859a;font-size:12px;font-weight:400}
+.progress-percent{flex:none;color:#344257;font-size:15px;font-weight:700}
+.progress-track{height:13px;overflow:hidden;border:1px solid #dceaf0;border-radius:99px;background:linear-gradient(90deg,#e4f0f5,#edf1f8)}
+.progress-fill{width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#54d1bd,#39a9cf 58%,#6986e4);box-shadow:0 0 12px #42baca40;transition:width .6s ease}
+.gantt-legend{display:flex;flex-wrap:wrap;gap:12px 22px;margin:0 0 16px}
+.legend-item{display:flex;align-items:center;gap:8px;color:#52677b;font-size:12px}
+.legend-swatch{width:17px;height:13px;border-radius:4px}
+.legend-done{background:#64c4a4}
+.legend-progress{background:#f2c28f}
+.legend-pending{background:#a9bfe9}
+.gantt-scroll{overflow-x:auto;border:1px solid #d5e0e9;border-radius:12px;background:#fff}
+.gantt-chart{--label-width:255px;position:relative;min-width:1215px;color:#3f566b;font-size:11px}
+.gantt-current-marker{position:absolute;top:0;bottom:0;left:255px;z-index:6;width:0;pointer-events:none}
+.gantt-current-marker::after{position:absolute;top:26px;bottom:0;left:-1px;border-left:2px solid #d6a51d;content:"";filter:drop-shadow(0 0 4px #f3cf6688)}
+.gantt-current-marker span{position:absolute;top:3px;left:0;transform:translateX(-50%);padding:3px 7px;border:1px solid #fff;border-radius:20px;background:linear-gradient(110deg,#f6d365,#d6a51d);box-shadow:0 3px 9px #a77a2855;color:#604600;font-size:9px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+.gantt-months,.gantt-weeks{display:grid;grid-template-columns:var(--label-width) repeat(40,minmax(0,1fr))}
+.gantt-months{background:linear-gradient(100deg,#dff3f8,#e6effc 58%,#eee9fb);border-bottom:1px solid #c7d8e6;text-align:center;font-weight:700;color:#315b7e}
+.gantt-months>span{padding:9px 2px;border-right:1px solid #d0deea}
+.gantt-month-label{display:flex;align-items:center;padding-left:12px!important;text-align:left}
+.gantt-weeks{background:#f7faff;border-bottom:1px solid #cbd9e5;text-align:center;font-size:9px;color:#6b8195}
+.gantt-weeks>span{padding:5px 0;border-right:1px solid #d8e0e7}
+.gantt-weeks .week-label{display:flex;align-items:center;padding-left:12px;text-align:left;font-size:10px;font-weight:700}
+.gantt-row{display:grid;grid-template-columns:var(--label-width) minmax(0,1fr);min-height:31px;border-bottom:1px solid #e5edf3;transition:background .2s}
+.gantt-row:nth-child(even){background:#f8fbfe}
+.gantt-row:hover{background:#eef8fc}
+.gantt-row:last-child{border-bottom:0}
+.gantt-task{display:flex;align-items:center;padding:5px 10px;border-right:1px solid #cbd6df;line-height:1.45}
+.gantt-track{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));align-items:center;background:repeating-linear-gradient(to right,transparent 0,transparent calc(2.5% - 1px),#e7edf3 calc(2.5% - 1px),#e7edf3 2.5%)}
+.gantt-bar{grid-column:var(--week-start)/span var(--week-span);height:18px;margin:0 1px;border:1px solid #ffffffc7;border-radius:5px;box-shadow:0 2px 5px #446c8a21}
+.gantt-bar.done{background:linear-gradient(100deg,#72d3b1,#49bfa9)}
+.gantt-bar.in-progress{background:linear-gradient(100deg,#ffd079,#f3aa4d)}
+.gantt-bar.not-started{background:linear-gradient(100deg,#c6d9f6,#91b6e4)}
+.gantt-note{margin-top:14px;color:#687b8d;font-size:11px}
+.gantt-actions{display:flex;justify-content:flex-end;margin-top:22px}
+.gantt-actions .pill{background:#fff;color:#285e87;border:1px solid #b8d2e9;box-shadow:none}
+.gantt-actions .pill:hover{background:#edf5fb}
+@media(max-width:700px){.gantt-section{padding:24px 0}.gantt-panel{padding:20px}.gantt-heading h1{font-size:25px}.gantt-actions{justify-content:flex-start}.progress-grid{grid-template-columns:1fr;gap:14px}.progress-card{min-height:0;padding:20px}.progress-summary{gap:14px}.progress-ring{width:145px}.progress-breakdown{gap:16px;padding:22px 18px}.progress-item-head{align-items:flex-start}.progress-period{display:block;margin:2px 0 0}.progress-title{margin-bottom:14px}.progress-title .eyebrow::before,.progress-title .eyebrow::after{width:18px}}
+@media(prefers-reduced-motion:reduce){.progress-fill{transition:none}}
+#weekTip{position:fixed;z-index:9999;pointer-events:none;max-width:calc(100vw - 12px);background:#203a56;color:white;font:600 13px/1.6 "Noto Sans Thai",sans-serif;padding:7px 13px;border-radius:9px;box-shadow:0 4px 15px #1234}
+.gantt-bar{cursor:help}.gantt-bar:hover,.gantt-bar:focus-visible{outline:2px solid #456a91;outline-offset:1px}
+.gantt-row:has(.in-progress){background:#fff8eb}.gantt-row:has(.in-progress) .gantt-task{color:#874d08;font-weight:700}
+.gantt-panel{background:linear-gradient(145deg,#fff 0%,#f7fbff 60%,#eff7ff 100%);border-color:#c8dcec;box-shadow:0 20px 55px #12346617}
+.progress-title .eyebrow{color:#115e82}
+.progress-title .eyebrow::before,.progress-title .eyebrow::after{background:linear-gradient(90deg,transparent,#74e2e1)}
+.progress-title h2{background:linear-gradient(100deg,#115e82 8%,#238fc0 54%,#74b9d1 100%);-webkit-background-clip:text;background-clip:text}
+.progress-card{border-color:#d2e2ed;background:linear-gradient(145deg,#fff,#f4f9ff);box-shadow:0 14px 36px #12346612,inset 0 1px #fff}
+.progress-summary{gap:20px;background:linear-gradient(145deg,#fff,#f0f8ff)}
+.progress-score{display:flex;flex-direction:column;align-items:center;text-align:center}
+.progress-score strong{font-size:clamp(54px,7vw,72px);line-height:1.05;letter-spacing:-.06em;color:#115e82}
+.progress-score span{margin-top:5px;color:#607b90;font-size:13px;font-weight:600}
+.progress-count{border-color:#d9e7f0;background:linear-gradient(145deg,#f4faff,#edf6fd)}
+.progress-count.done strong{color:#42a58b}
+.progress-count.active strong{color:#3186b8}
+.progress-count.pending strong{color:#8198ad}
+.progress-breakdown{gap:12px;padding:24px 28px}
+.progress-chart-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.progress-chart-heading h3{color:#243f55;font-size:14px}
+.progress-chart-heading span{color:#71889b;font-size:11px}
+.progress-bars{display:flex;flex-direction:column;gap:16px;padding:4px 0}
+.progress-item{display:grid;grid-template-columns:minmax(135px,1fr) minmax(120px,2.4fr) 44px;grid-template-areas:"title track value" "period track value";align-items:center;gap:2px 14px;width:100%}
+.progress-percent{grid-area:value;color:#115e82;font-size:13px;font-weight:700;text-align:right}
+.progress-track{grid-area:track;display:block;width:100%;height:13px;overflow:hidden;border:1px solid #d5e4ed;border-radius:99px;background:#eef4f8}
+.progress-fill{width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8ccfc4,#b9ead9);box-shadow:0 2px 7px #4e9e9a30;transition:width .6s ease}
+.progress-item[data-progress-group="model"] .progress-fill{background:linear-gradient(90deg,#9ab8e2,#d9e4fa);box-shadow:0 2px 7px #627cac30}
+.progress-item[data-progress-group="report"] .progress-fill{background:linear-gradient(90deg,#eabf98,#ffe2c6);box-shadow:0 2px 7px #a77c5630}
+.progress-item-title{grid-area:title;font-size:12px;font-weight:600}
+.progress-period{grid-area:period;margin:0;color:#7a8fa1;font-size:10px;font-weight:400}
+.gantt-legend .legend-done{background:linear-gradient(100deg,#b9ead9,#83d8c0)}
+.gantt-legend .legend-progress{background:linear-gradient(100deg,#ffe2ae,#f5c27b)}
+.gantt-legend .legend-pending{background:linear-gradient(100deg,#d9e4fa,#b5c8ef)}
+.gantt-scroll{border-color:#d2e0eb;border-radius:16px;background:#fff;box-shadow:0 12px 30px #12346612}
+.gantt-months{background:linear-gradient(100deg,#e1f3f8,#e8effb 58%,#eee9fb);border-color:#cbdbe8;color:#315b7e}
+.gantt-months>span{border-color:#d0deea}
+.gantt-weeks{background:#f3f8fc;border-color:#d5e2ec;color:#6b8195}
+.gantt-weeks>span{border-color:#dce6ee}
+.gantt-row{min-height:34px;border-color:#e2ebf2}
+.gantt-row:nth-child(even){background:#f7fbfe}
+.gantt-row:hover{background:#eef7fc}
+.gantt-row:has(.in-progress){background:#fffaf0}
+.gantt-row:has(.in-progress) .gantt-task{color:#805b25}
+.gantt-task{border-color:#dce6ee}
+.gantt-track{background:repeating-linear-gradient(to right,transparent 0,transparent calc(2.5% - 1px),#e6edf3 calc(2.5% - 1px),#e6edf3 2.5%)}
+.gantt-bar{height:16px;border:1px solid #ffffffcf;border-radius:999px;box-shadow:0 2px 6px #446c8a20}
+.gantt-bar.done{background:linear-gradient(100deg,#b9ead9,#83d8c0)}
+.gantt-bar.in-progress{background:linear-gradient(100deg,#ffe2ae,#f5c27b)}
+.gantt-bar.not-started{background:linear-gradient(100deg,#d9e4fa,#b5c8ef)}
+.gantt-current-marker::after{border-left-color:#d6a51d}
+.gantt-note{color:#687b8d}
+.gantt-actions .pill{color:#285e87;border-color:#b8d2e9}
+.gantt-actions .pill:hover{background:#edf5fb}
+@media(max-width:700px){.progress-grid{grid-template-columns:1fr}.progress-breakdown{gap:10px;padding:20px 14px}.progress-bars{gap:14px}.progress-item{grid-template-columns:minmax(100px,1fr) minmax(70px,1.7fr) 38px;gap:2px 8px}.progress-item-title{font-size:11px}.progress-period{font-size:9px}}
+@media(max-width:760px){.project-bar .mast{width:96%}.project-bar .topics{justify-content:safe center;gap:2px;padding-inline:8px}.project-bar .pages{gap:0}.project-bar .pages a{padding:5px 6px;font-size:clamp(11px,3.1vw,13px)}}
+@media(max-width:540px){.project-bar .baa-logo{gap:0;font-size:0}.project-bar .baa-logo img{width:26px;height:26px}}
+@media(prefers-reduced-motion:reduce){.progress-fill{transition:none}}
+</style>
+</head>
+<body id="page-start">
+<nav aria-label="เมนูหลัก" class="project-bar">
+<div class="mast"><a aria-label="BAA Research หน้าหลัก" class="baa-logo" href="./index.html#page-start"><img alt="" src="./static/images/logo.png"/>BAA Research</a><div class="pages"><a href="./index.html#page-start">หน้าหลัก</a><a aria-current="page" href="./gantt.html">Gantt Chart</a><a href="./predict.html">ทำนายอายุกระดูก</a></div></div>
+<div aria-label="หัวข้อในหน้านี้" class="topics" role="group"><a href="#progress-dashboard">ภาพรวมความคืบหน้า</a><a href="#gantt-timeline">แผนงานรายสัปดาห์</a></div>
+</nav>
+<main>
+<section class="gantt-section">
+<div class="wrap section-panel gantt-panel">
+<header class="gantt-heading"><div class="eyebrow">PROJECT TIMELINE</div><h1>แผนการทำงาน (Gantt's Chart)</h1><p>ระยะเวลาดำเนินโครงงานตั้งแต่มิถุนายน 2569 ถึงมีนาคม 2570</p></header>
+<section aria-labelledby="progress-heading" class="progress-dashboard" id="progress-dashboard">
+<header class="progress-title"><div class="eyebrow">PROGRESS</div><h2 id="progress-heading">Project Progress</h2><p>ความคืบหน้าตามแผน · อัปเดต <time id="progressDate"></time></p></header>
+<div class="progress-grid">
+<div class="progress-card progress-summary">
+<div aria-label="ความคืบหน้าตามแผน 0 เปอร์เซ็นต์" class="progress-score" id="progressScore" role="img"><strong id="overallProgress">0%</strong><span>ความคืบหน้าตามแผน</span></div>
+<div aria-label="จำนวนงานตามสถานะ" class="progress-counts">
+<div class="progress-count done"><strong id="doneCount">0</strong><span>เสร็จแล้ว</span></div>
+<div class="progress-count active"><strong id="activeCount">0</strong><span>กำลังทำ</span></div>
+<div class="progress-count pending"><strong id="pendingCount">0</strong><span>ยังไม่เริ่ม</span></div>
+</div>
+</div>
+<div aria-label="ความคืบหน้าแยกตามช่วงงาน" class="progress-card progress-breakdown">
+<div class="progress-chart-heading"><h3>ความคืบหน้าแยกตามช่วงงาน</h3><span>อิงตามกำหนดการ (%)</span></div>
+<div class="progress-bars" aria-label="กราฟแท่งเปรียบเทียบความคืบหน้าตามช่วงงาน">
+<div class="progress-item" data-progress-group="preparation"><strong class="progress-percent">0%</strong><div aria-label="เตรียมข้อมูลและพัฒนาภาพมือ" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progress-track" role="progressbar"><div class="progress-fill"></div></div><span class="progress-item-title">เตรียมข้อมูล</span><span class="progress-period">มิ.ย. – พ.ย. 2569</span></div>
+<div class="progress-item" data-progress-group="model"><strong class="progress-percent">0%</strong><div aria-label="ตรวจ ROI และพัฒนา Vision RAG" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progress-track" role="progressbar"><div class="progress-fill"></div></div><span class="progress-item-title">พัฒนาโมเดล</span><span class="progress-period">ต.ค. 2569 – ก.พ. 2570</span></div>
+<div class="progress-item" data-progress-group="report"><strong class="progress-percent">0%</strong><div aria-label="ประเมินผลและจัดทำรายงาน" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progress-track" role="progressbar"><div class="progress-fill"></div></div><span class="progress-item-title">ประเมินและรายงาน</span><span class="progress-period">ก.พ. – มี.ค. 2570</span></div>
+</div>
+</div>
+</div>
+</section>
+<div aria-label="คำอธิบายสีในแผนงาน" class="gantt-legend">
+<span class="legend-item"><span class="legend-swatch legend-done"></span>ทำแล้ว</span>
+<span class="legend-item"><span class="legend-swatch legend-progress"></span>กำลังทำ</span>
+<span class="legend-item"><span class="legend-swatch legend-pending"></span>ยังไม่ทำ</span>
+</div>
+<div class="gantt-scroll" id="gantt-timeline" tabindex="0" aria-label="แผนงาน Gantt เลื่อนแนวนอนเพื่อดูรายละเอียด">
+<div class="gantt-chart" role="table" aria-label="แผนการทำงานรายสัปดาห์">
+<div class="gantt-months" role="row">
+<span class="gantt-month-label" role="columnheader">หัวข้อ / ระยะเวลา</span>
+<span role="columnheader" style="grid-column:span 4">มิ.ย. 2569</span><span role="columnheader" style="grid-column:span 4">ก.ค. 2569</span><span role="columnheader" style="grid-column:span 4">ส.ค. 2569</span><span role="columnheader" style="grid-column:span 4">ก.ย. 2569</span><span role="columnheader" style="grid-column:span 4">ต.ค. 2569</span><span role="columnheader" style="grid-column:span 4">พ.ย. 2569</span><span role="columnheader" style="grid-column:span 4">ธ.ค. 2569</span><span role="columnheader" style="grid-column:span 4">ม.ค. 2570</span><span role="columnheader" style="grid-column:span 4">ก.พ. 2570</span><span role="columnheader" style="grid-column:span 4">มี.ค. 2570</span>
+</div>
+<div class="gantt-weeks" role="row"><span class="week-label" role="columnheader">สัปดาห์</span>
+<span role="columnheader">1</span><span role="columnheader">2</span><span role="columnheader">3</span><span role="columnheader">4</span><span role="columnheader">1</span><span role="columnheader">2</span><span role="columnheader">3</span><span role="columnheader">4</span><span role="columnheader">1</span><span role="columnheader">2</span><span role="columnheader">3</span><span role="columnheader">4</span><span role="columnheader">1</span><span role="columnheader">2</span><span role="columnheader">3</span><span role="columnheader">4</span><span role="columnheader">1</span><span role="columnheader">2</span><span role="columnheader">3</span><span role="columnheader">4</span><span role="columnheader">1</span><span role="columnheader">2</span><span role="columnheader">3</span><span role="columnheader">4</span><span role="columnheader">1</span><span role="columnheader">2</span><span role="columnheader">3</span><span role="columnheader">4</span><span role="columnheader">1</span><span role="columnheader">2</span><span role="columnheader">3</span><span role="columnheader">4</span><span role="columnheader">1</span><span role="columnheader">2</span><span role="columnheader">3</span><span role="columnheader">4</span><span role="columnheader">1</span><span role="columnheader">2</span><span role="columnheader">3</span><span role="columnheader">4</span>
+</div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">ทบทวนปัญหาและงานวิจัยที่เกี่ยวข้อง</span><div class="gantt-track"><span class="gantt-bar done" data-progress-group="preparation" role="img" aria-label="ทำแล้ว · มิถุนายนถึงกรกฎาคม 2569" style="--week-start:1;--week-span:7"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">ศึกษาเกณฑ์ TW3 RUS และการให้คะแนน</span><div class="gantt-track"><span class="gantt-bar done" data-progress-group="preparation" role="img" aria-label="ทำแล้ว · มิถุนายนถึงสิงหาคม 2569" style="--week-start:2;--week-span:8"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">กำหนดขอบเขตและออกแบบขั้นตอนระบบ</span><div class="gantt-track"><span class="gantt-bar done" data-progress-group="preparation" role="img" aria-label="ทำแล้ว · กรกฎาคมถึงสิงหาคม 2569" style="--week-start:5;--week-span:7"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">รวบรวมและตรวจสอบชุดภาพรังสีมือ</span><div class="gantt-track"><span class="gantt-bar done" data-progress-group="preparation" role="img" aria-label="ทำแล้ว · กรกฎาคมถึงกันยายน 2569" style="--week-start:7;--week-span:8"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">กำหนดข้อมูลเพศและเตรียมภาพสำหรับโมเดล</span><div class="gantt-track"><span class="gantt-bar done" data-progress-group="preparation" role="img" aria-label="ทำแล้ว · สิงหาคมถึงกันยายน 2569" style="--week-start:9;--week-span:8"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">พัฒนา YOLO ตรวจจับและตัดบริเวณมือ</span><div class="gantt-track"><span class="gantt-bar done" data-progress-group="preparation" role="img" aria-label="ทำแล้ว · กันยายนถึงพฤศจิกายน 2569" style="--week-start:13;--week-span:9"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">ปรับความคมชัดของภาพมือด้วย CLAHE</span><div class="gantt-track"><span class="gantt-bar done" data-progress-group="preparation" role="img" aria-label="ทำแล้ว · กันยายนถึงตุลาคม 2569" style="--week-start:15;--week-span:6"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">แยกมือจริงและ Padding พื้นหลังดำ</span><div class="gantt-track"><span class="gantt-bar done" data-progress-group="preparation" role="img" aria-label="ทำแล้ว · ตุลาคมถึงพฤศจิกายน 2569" style="--week-start:18;--week-span:7"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">ตรวจจับกระดูก TW3 และสร้าง 13 ROIs</span><div class="gantt-track"><span class="gantt-bar done" data-completed="true" data-progress-group="model" role="img" aria-label="ทำแล้ว · ต.ค. W4 – ธ.ค. W2 · 7 สัปดาห์" style="--week-start:20;--week-span:7"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">ตรวจสอบความครบถ้วนของตำแหน่งกระดูก</span><div class="gantt-track"><span class="gantt-bar done" data-completed="true" data-progress-group="model" role="img" aria-label="ทำแล้ว · ต.ค. W1 – ธ.ค. W2 · 10 สัปดาห์" style="--week-start:17;--week-span:10"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">สกัด Image Embedding ด้วย DINOv2 Small</span><div class="gantt-track"><span class="gantt-bar done" data-progress-group="model" role="img" aria-label="ทำแล้ว · พฤศจิกายน 2569" style="--week-start:21;--week-span:4"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">จัดทำฐานข้อมูลอ้างอิงและ FAISS Index</span><div class="gantt-track"><span class="gantt-bar done" data-progress-group="model" role="img" aria-label="ทำแล้ว · พฤศจิกายนถึงธันวาคม 2569" style="--week-start:21;--week-span:7"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">ทดลอง DINOv2 ทุกขนาดเพื่อเลือกโมเดลที่เหมาะสมที่สุด</span><div class="gantt-track"><span class="gantt-bar in-progress" data-progress-group="model" role="img" aria-label="ธ.ค. W4 – ม.ค. W3 · 4 สัปดาห์" style="--week-start:28;--week-span:4"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">Fine-tuning 6 โมเดล</span><div class="gantt-track"><span class="gantt-bar not-started" data-progress-group="model" role="img" aria-label="ยังไม่ทำ · มกราคมถึงกุมภาพันธ์ 2570" style="--week-start:32;--week-span:5"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">พัฒนา Cosine kNN (K=5) และ Weighted Voting</span><div class="gantt-track"><span class="gantt-bar not-started" data-progress-group="model" role="img" aria-label="ยังไม่ทำ · มกราคมถึงกุมภาพันธ์ 2570" style="--week-start:32;--week-span:4"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">ปรับจูนโมเดลทำนาย Stage พร้อมคำนวณ TW3/RUS Score และอายุกระดูก</span><div class="gantt-track"><span class="gantt-bar not-started" data-progress-group="model" role="img" aria-label="ม.ค. W4 – ก.พ. W2 · 3 สัปดาห์" style="--week-start:32;--week-span:3"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">ค้นคืนข้อมูลและปรับจูนโมเดลต่อ</span><div class="gantt-track"><span class="gantt-bar not-started" data-progress-group="model" role="img" aria-label="ก.พ. W1 – ก.พ. W4 · 4 สัปดาห์" style="--week-start:33;--week-span:4"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">ประเมินผลและวิเคราะห์ความคลาดเคลื่อน</span><div class="gantt-track"><span class="gantt-bar not-started" data-progress-group="report" role="img" aria-label="ก.พ. W3 – มี.ค. W3 · 5 สัปดาห์" style="--week-start:35;--week-span:5"></span></div></div>
+<div role="row" class="gantt-row"><span role="rowheader" class="gantt-task">จัดทำรายงานและเตรียมนำเสนอผลงาน</span><div class="gantt-track"><span class="gantt-bar not-started" data-progress-group="report" role="img" aria-label="ก.พ. W4 – มี.ค. W4 · 5 สัปดาห์" style="--week-start:36;--week-span:5"></span></div></div>
+<div aria-hidden="true" class="gantt-current-marker" id="currentMarker"><span>★ วันนี้</span></div>
+</div>
+</div>
+<p class="gantt-note">สีแสดงงานที่เสร็จแล้วและสถานะตามแผน ณ วันที่ <time id="statusDate">23 ธันวาคม 2569</time> · เปอร์เซ็นต์คิดตามสัดส่วนเวลาที่ผ่านไปของทุกงาน โดยนับเดือนละ 4 สัปดาห์ · ชี้หรือแตะแถบงานเพื่อดูระยะเวลา · เลื่อนตารางแนวนอนเพื่อดูรายละเอียดบนหน้าจอขนาดเล็ก</p>
+<div class="gantt-actions"><a class="pill outline" href="./index.html#page-start">← กลับหน้าหลัก</a></div>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><p>Bone Age Assessment Research · Department of Statistics · Khon Kaen University</p><p>Research and educational use only. Not a clinical diagnostic tool.</p></div></footer>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), id=s=>document.getElementById(s);
+const bars=[...document.querySelectorAll('.gantt-bar')];
+const months=[...document.querySelectorAll('.gantt-months span')].slice(1);
+const label=w=>months[Math.floor((w-1)/4)].textContent.split(' ')[0]+' W'+((w-1)%4+1);
+const tip=document.createElement('div');
+tip.id='weekTip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.append(tip);
+function hide(){tip.hidden=true}
+function show(b){
+  tip.textContent=b.getAttribute('aria-label');tip.hidden=false;
+  const r=b.getBoundingClientRect();
+  tip.style.left=Math.max(5,Math.min(innerWidth-tip.offsetWidth-5,r.left+(r.width-tip.offsetWidth)/2))+'px';
+  tip.style.top=(r.top>tip.offsetHeight+10?r.top-tip.offsetHeight-7:r.bottom+7)+'px';
+}
+const tasks=bars.map(b=>{
+  const start=+b.style.getPropertyValue('--week-start'),span=+b.style.getPropertyValue('--week-span');
+  b.tabIndex=0;
+  for(const e of ['mouseenter','focus','click'])b.addEventListener(e,()=>show(b));
+  for(const e of ['mouseleave','blur'])b.addEventListener(e,hide);
+  return {b,start,span,end:start+span-1};
+});
+addEventListener('scroll',hide,true);
+addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.gantt-bar'))hide()});
+let previous='';
+function update(){
+ const now=new Date(),timeZone='Asia/Bangkok';
+ const date=new Intl.DateTimeFormat('en-GB',{timeZone}).format(now);
+ if(previous===date)return;
+ previous=date;
+ const [day,month,year]=date.split('/').map(Number);
+ const offset=(year-2026)*12+month-6;
+ const week=offset*4+Math.min(4,Math.ceil(day/7));
+ const fraction=(day<=21?(day-1)%7/7:(day-22)/(new Date(year,month,0).getDate()-21));
+ const counts=[0,0,0];
+ for(const t of tasks){
+   const {b,start,end,span}=t;
+   const i=b.dataset.completed==="true"?0:week<start?2:week>end?0:1;
+   counts[i]++;
+   b.classList.remove('done','in-progress','not-started');
+   b.classList.add(['done','in-progress','not-started'][i]);
+   b.setAttribute('aria-label',span+' สัปดาห์ · '+label(start)+' – '+label(end)+' · '+['เสร็จแล้ว','กำลังทำ','ยังไม่เริ่ม'][i]);
+   t.elapsed=Math.min(span,Math.max(0,week-start+fraction));
+ }
+ const percent=list=>Math.round(100*list.reduce((s,t)=>s+t.elapsed,0)/list.reduce((s,t)=>s+t.span,0));
+ ['doneCount','activeCount','pendingCount'].forEach((name,i)=>id(name).textContent=counts[i]);
+ const total=percent(tasks)+'%';
+ id('overallProgress').textContent=total;
+ id('progressScore').setAttribute('aria-label','ความคืบหน้าตามแผน '+total);
+ document.querySelectorAll('.progress-item').forEach(item=>{
+   const p=percent(tasks.filter(t=>t.b.dataset.progressGroup===item.dataset.progressGroup));
+   item.querySelector('.progress-percent').textContent=p+'%';
+   item.querySelector('.progress-fill').style.width=p+'%';
+   item.querySelector('.progress-track').setAttribute('aria-valuenow',p);
+   item.querySelector('.progress-track').setAttribute('aria-label',item.querySelector('.progress-item-title').textContent+' '+p+'%');
+ });
+ id('progressDate').textContent=id('statusDate').textContent=new Intl.DateTimeFormat('th-TH',{timeZone,dateStyle:'long'}).format(now);
+ const marker=id('currentMarker');
+ marker.hidden=week<1||week>40;
+ marker.style.left='calc(var(--label-width) + (100% - var(--label-width)) * '+((week-.5)/40)+')';
+}
+update();setInterval(update,60000);
+addEventListener("pageshow",update);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)update()});
+})();
+</script>
+<script src="./static/js/snowfall.js"></script>
+<script>
+(()=>{
+  const nav=document.querySelector('.project-bar'),strip=nav.querySelector('.topics');
+  const links=[...strip.querySelectorAll('a')],targets=links.map(a=>document.querySelector(a.hash));
+  let selected=-1,requested=-1;
+  function track(){
+    let index=0;
+    const limit=nav.offsetHeight+25;
+    targets.forEach((target,i)=>{if(target.getBoundingClientRect().top<=limit)index=i});
+    if(scrollY>1&&scrollY+innerHeight>=document.documentElement.scrollHeight-2){
+      index=requested>=0&&targets[requested].getBoundingClientRect().top>=limit-20?requested:links.length-1;
+    }
+    if(index===selected)return;
+    selected=index;
+    links.forEach((link,i)=>i===index?link.setAttribute('aria-current','location'):link.removeAttribute('aria-current'));
+    const link=links[index],box=link.getBoundingClientRect();
+    if(box.left<0||box.right>strip.clientWidth)strip.scrollLeft+=box.left+box.width/2-strip.clientWidth/2;
+  }
+  links.forEach((link,i)=>link.addEventListener('click',()=>{requested=i;requestAnimationFrame(track)}));
+  addEventListener('scroll',track,{passive:true});
+  addEventListener('resize',track);
+  addEventListener('load',track);
+  track();
+})();
+</script>
+</body>
+</html>
